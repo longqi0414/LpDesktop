@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
 
 env:
-  # 消除 Node.js 20 的废弃警告
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
@@ -32,10 +31,21 @@ jobs:
         run: |
           if [ ! -f "gradlew" ]; then gradle wrapper; fi
           chmod +x gradlew
-          ./gradlew assemble
+          
+          # 1. 先把项目里所有能用的任务打印出来，让我们看看它到底支持什么
+          ./gradlew tasks --all
+          
+          # 2. 智能寻找：优先找 assembleRelease，找不到就找 assembleDebug，再找不到就找 build
+          if ./gradlew tasks --all | grep -q "assembleRelease"; then
+            ./gradlew assembleRelease --stacktrace
+          elif ./gradlew tasks --all | grep -q "assembleDebug"; then
+            ./gradlew assembleDebug --stacktrace
+          else
+            ./gradlew build --stacktrace
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: app-build
           path: ./**/*.apk

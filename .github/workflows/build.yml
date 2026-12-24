@@ -32,20 +32,20 @@ jobs:
           if [ ! -f "gradlew" ]; then gradle wrapper; fi
           chmod +x gradlew
           
-          # 1. 先把项目里所有能用的任务打印出来，让我们看看它到底支持什么
-          ./gradlew tasks --all
-          
-          # 2. 智能寻找：优先找 assembleRelease，找不到就找 assembleDebug，再找不到就找 build
-          if ./gradlew tasks --all | grep -q "assembleRelease"; then
-            ./gradlew assembleRelease --stacktrace
-          elif ./gradlew tasks --all | grep -q "assembleDebug"; then
-            ./gradlew assembleDebug --stacktrace
+          # 智能寻找安卓模块并打包！
+          if [ -d "androidApp" ]; then
+            echo "找到 androidApp 模块，开始打包..."
+            ./gradlew :androidApp:assembleDebug --stacktrace
+          elif [ -d "app" ]; then
+            echo "找到 app 模块，开始打包..."
+            ./gradlew :app:assembleDebug --stacktrace
           else
-            ./gradlew build --stacktrace
+            echo "未找到常规安卓模块，尝试全局搜索打包任务..."
+            ./gradlew tasks --all | grep -i "assembleDebug"
           fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-build
+          name: android-app
           path: ./**/*.apk

@@ -18,8 +18,9 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      # 核心修复：将安卓工具箱升级到最新的 v4 版本
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Generate local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties

@@ -21,6 +21,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Generate local.properties
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+
       - name: Build with Gradle
         run: |
           if [ ! -f "gradlew" ]; then gradle wrapper; fi
